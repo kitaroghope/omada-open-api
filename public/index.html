@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Omada Open API Tester</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">Omada Open API Tester</a>
+      <div class="d-flex">
+        <span id="auth-status" class="navbar-text me-3">Not connected</span>
+        <button id="logout-btn" class="btn btn-outline-light btn-sm" style="display: none;">Disconnect</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <!-- Connect Section -->
+    <div id="connect-section" class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Connect to Omada Controller</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted small mb-3">
+              Using server configuration from .env file
+            </p>
+            <div class="d-grid gap-2">
+              <button id="btn-connect" class="btn btn-primary btn-lg">
+                Connect (Client Credentials)
+              </button>
+            </div>
+            <div id="connect-error" class="alert alert-danger mt-3" style="display: none;"></div>
+            <div id="connect-success" class="alert alert-success mt-3" style="display: none;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" style="display: none;">
+      <!-- Auth Info Card -->
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Connection Info</h5>
+          <div>
+            <button class="btn btn-outline-primary btn-sm me-2" id="btn-refresh-token">Refresh Token</button>
+            <button class="btn btn-outline-secondary btn-sm" id="btn-reconnect">Reconnect</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <p class="mb-1"><strong>Status:</strong> <span class="badge bg-success" id="status-badge">Connected</span></p>
+              <p class="mb-1"><strong>Expires In:</strong> <span id="expires-display">-</span></p>
+            </div>
+            <div class="col-md-6">
+              <p class="mb-1"><strong>Access Token:</strong> <code id="token-display">-</code></p>
+              <p class="mb-1"><strong>Refresh Token:</strong> <code id="refresh-display">-</code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-3" id="api-tabs" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#sites-tab">Sites</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#clients-tab">Clients</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#devices-tab">Devices</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#custom-tab">Custom Request</button>
+        </li>
+      </ul>
+
+      <!-- Tab Content -->
+      <div class="tab-content">
+        <!-- Sites Tab -->
+        <div class="tab-pane fade show active" id="sites-tab">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Sites</h5>
+              <button class="btn btn-primary btn-sm" id="btn-get-sites">Get Sites</button>
+            </div>
+            <div class="card-body">
+              <div id="sites-results"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clients Tab -->
+        <div class="tab-pane fade" id="clients-tab">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Clients</h5>
+              <div>
+                <select class="form-select form-select-sm d-inline-block w-auto me-2" id="client-site-select">
+                  <option value="">Select site...</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="btn-get-clients">Get Clients</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="clients-results"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Devices Tab -->
+        <div class="tab-pane fade" id="devices-tab">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Devices</h5>
+              <div>
+                <select class="form-select form-select-sm d-inline-block w-auto me-2" id="device-site-select">
+                  <option value="">Select site...</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="btn-get-devices">Get Devices</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="devices-results"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Request Tab -->
+        <div class="tab-pane fade" id="custom-tab">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">Custom API Request</h5>
+            </div>
+            <div class="card-body">
+              <p class="text-muted small">
+                Base: <code>/openapi/v2/{omadac_id}</code> - Just provide endpoint path
+              </p>
+              <div class="row mb-3">
+                <div class="col-md-2">
+                  <label for="custom-method" class="form-label">Method</label>
+                  <select class="form-select" id="custom-method">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                  </select>
+                </div>
+                <div class="col-md-10">
+                  <label for="custom-endpoint" class="form-label">Endpoint</label>
+                  <input type="text" class="form-control" id="custom-endpoint" placeholder="/sites">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="custom-body" class="form-label">Body (JSON)</label>
+                <textarea class="form-control" id="custom-body" rows="5" placeholder='{"key": "value"}'></textarea>
+              </div>
+              <button class="btn btn-primary" id="send-custom">Send Request</button>
+              <div id="custom-results" class="mt-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="text-center mt-4" style="display: none;">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+/* Custom styles for Omada API Tester */
+
+body {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1rem;
+}
+
+.card-header {
+  background-color: #fff;
+  border-bottom: 1px solid #e9ecef;
+}
+
+pre {
+  background-color: #2d2d2d;
+  color: #f8f8f2;
+  padding: 1rem;
+  border-radius: 0.375rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+}
+
+.json-key {
+  color: #ff79c6;
+}
+
+.json-string {
+  color: #f1fa8c;
+}
+
+.json-number {
+  color: #bd93f9;
+}
+
+.json-boolean {
+  color: #8be9fd;
+}
+
+.json-null {
+  color: #6272a4;
+}
+
+.endpoint-item {
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+
+.endpoint-header {
+  background-color: #f8f9fa;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.endpoint-header:hover {
+  background-color: #e9ecef;
+}
+
+.endpoint-method {
+  font-weight: bold;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.method-get { background-color: #61affe; color: white; }
+.method-post { background-color: #49cc90; color: white; }
+.method-put { background-color: #fca130; color: white; }
+.method-delete { background-color: #f93e3e; color: white; }
+
+.endpoint-path {
+  font-family: monospace;
+  font-size: 0.875rem;
+}
+
+.endpoint-details {
+  padding: 1rem;
+  display: none;
+}
+
+.endpoint-details.show {
+  display: block;
+}
+
+.table-responsive {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.status-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.status-online { background-color: #d4edda; color: #155724; }
+.status-offline { background-color: #f8d7da; color: #721c24; }
+.status-unknown { background-color: #fff3cd; color: #856404; }
