@@ -58,14 +58,28 @@ $(document).ready(function() {
     $('#btn-get-sites').on('click', loadSites);
     $('#btn-get-clients').on('click', loadClients);
     $('#btn-get-devices').on('click', loadDevices);
+    $('#btn-get-vouchers').on('click', loadVouchers);
 
     // Site selection
-    $('#client-site-select, #device-site-select').on('change', function() {
+    $('#client-site-select, #device-site-select, #voucher-site-select').on('change', function() {
       currentSiteId = $(this).val();
     });
 
     // Custom request
     $('#send-custom').on('click', sendCustomRequest);
+
+    // Voucher form
+    $('#voucher-form').on('submit', createVoucherGroup);
+
+    // Limit number visibility
+    $('#voucher-limit-type').on('change', function() {
+      const limitType = $(this).val();
+      if (limitType === '2') {
+        $('#voucher-limit-num').prop('disabled', true);
+      } else {
+        $('#voucher-limit-num').prop('disabled', false);
+      }
+    });
   }
 
   // ==================== Connection ====================
@@ -327,6 +341,90 @@ $(document).ready(function() {
     $.ajax(options);
   }
 
+  function loadVouchers() {
+    const siteId = $('#voucher-site-select').val();
+    if (!siteId) {
+      $('#vouchers-results').html('<div class="alert alert-warning">Please select a site</div>');
+      return;
+    }
+
+    showLoading();
+
+    $.ajax({
+      method: 'GET',
+      url: '/api/vouchers/' + siteId + '?page=1&pageSize=10',
+      contentType: 'application/json'
+    })
+      .done(function(response) {
+        $('#vouchers-results').html(formatJsonResponse(response));
+      })
+      .fail(function(xhr) {
+        const error = xhr.responseJSON?.error || xhr.responseJSON?.msg || 'Unknown error';
+        $('#vouchers-results').html('<div class="alert alert-danger">Failed to load vouchers: ' + error + '</div>');
+      })
+      .always(function() {
+        hideLoading();
+      });
+  }
+
+  function createVoucherGroup(e) {
+    e.preventDefault();
+
+    const siteId = $('#voucher-site-select').val();
+    if (!siteId) {
+      $('#voucher-create-results').html('<div class="alert alert-warning">Please select a site</div>');
+      return;
+    }
+
+    const limitType = parseInt($('#voucher-limit-type').val());
+    const codeForm = JSON.parse($('#voucher-code-form').val());
+
+    const voucherData = {
+      name: $('#voucher-name').val(),
+      amount: parseInt($('#voucher-amount').val()),
+      codeLength: parseInt($('#voucher-code-length').val()),
+      codeForm: codeForm,
+      limitType: limitType,
+      limitNum: limitType === 2 ? null : parseInt($('#voucher-limit-num').val()),
+      durationType: parseInt($('#voucher-duration-type').val()),
+      duration: parseInt($('#voucher-duration').val()),
+      timingType: parseInt($('#voucher-timing-type').val()),
+      applyToAllPortals: $('#voucher-apply-all').is(':checked'),
+      description: $('#voucher-description').val()
+    };
+
+    // Optional fields
+    const currency = $('#voucher-currency').val().trim();
+    if (currency) voucherData.currency = currency;
+
+    const price = parseInt($('#voucher-price').val());
+    if (price > 0) voucherData.unitPrice = price;
+
+    showLoading();
+
+    $.ajax({
+      method: 'POST',
+      url: '/api/vouchers/' + siteId,
+      contentType: 'application/json',
+      data: JSON.stringify(voucherData)
+    })
+      .done(function(response) {
+        $('#voucher-create-results').html('<div class="alert alert-success">Voucher group created successfully!</div>');
+        // Reset form
+        $('#voucher-form')[0].reset();
+        $('#voucher-limit-num').prop('disabled', false);
+        // Reload voucher list
+        loadVouchers();
+      })
+      .fail(function(xhr) {
+        const error = xhr.responseJSON?.error || xhr.responseJSON?.msg || 'Unknown error';
+        $('#voucher-create-results').html('<div class="alert alert-danger">Failed to create voucher group: ' + error + '</div>');
+      })
+      .always(function() {
+        hideLoading();
+      });
+  }
+
   // ==================== Helpers ====================
 
   function renderSiteSelects(sites) {
@@ -335,6 +433,7 @@ $(document).ready(function() {
 
     $('#client-site-select').html(options);
     $('#device-site-select').html(options);
+    $('#voucher-site-select').html(options);
   }
 
   function formatJsonResponse(response) {

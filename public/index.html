@@ -81,6 +81,9 @@
         <li class="nav-item">
           <button class="nav-link" data-bs-toggle="tab" data-bs-target="#custom-tab">Custom Request</button>
         </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#vouchers-tab">Vouchers</button>
+        </li>
       </ul>
 
       <!-- Tab Content -->
@@ -165,6 +168,113 @@
               </div>
               <button class="btn btn-primary" id="send-custom">Send Request</button>
               <div id="custom-results" class="mt-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vouchers Tab -->
+        <div class="tab-pane fade" id="vouchers-tab">
+          <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Voucher Groups</h5>
+              <div>
+                <select class="form-select form-select-sm d-inline-block w-auto me-2" id="voucher-site-select">
+                  <option value="">Select site...</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="btn-get-vouchers">Get Vouchers</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="vouchers-results"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">Create Voucher Group</h5>
+            </div>
+            <div class="card-body">
+              <form id="voucher-form">
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label for="voucher-name" class="form-label">Group Name *</label>
+                    <input type="text" class="form-control" id="voucher-name" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="voucher-amount" class="form-label">Amount (1-5000) *</label>
+                    <input type="number" class="form-control" id="voucher-amount" min="1" max="5000" value="10" required>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-md-4">
+                    <label for="voucher-code-length" class="form-label">Code Length (6-10) *</label>
+                    <input type="number" class="form-control" id="voucher-code-length" min="6" max="10" value="8" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="voucher-code-form" class="form-label">Code Format *</label>
+                    <select class="form-select" id="voucher-code-form">
+                      <option value="[0]">Numbers Only</option>
+                      <option value="[0,1]">Numbers + Letters</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="voucher-limit-type" class="form-label">Limit Type *</label>
+                    <select class="form-select" id="voucher-limit-type">
+                      <option value="0">Usage Count</option>
+                      <option value="1">Online Users</option>
+                      <option value="2">Unlimited</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-md-4">
+                    <label for="voucher-limit-num" class="form-label">Limit Number (1-999)</label>
+                    <input type="number" class="form-control" id="voucher-limit-num" min="1" max="999" value="1">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="voucher-duration-type" class="form-label">Duration Type *</label>
+                    <select class="form-select" id="voucher-duration-type">
+                      <option value="0">Client Duration</option>
+                      <option value="1">Voucher Duration</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="voucher-duration" class="form-label">Duration (minutes) *</label>
+                    <input type="number" class="form-control" id="voucher-duration" min="1" value="1440" required>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-md-4">
+                    <label for="voucher-timing-type" class="form-label">Timing Type *</label>
+                    <select class="form-select" id="voucher-timing-type">
+                      <option value="0">Timing by Time</option>
+                      <option value="1">Timing by Usage</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="voucher-currency" class="form-label">Currency</label>
+                    <input type="text" class="form-control" id="voucher-currency" placeholder="USD">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="voucher-price" class="form-label">Unit Price</label>
+                    <input type="number" class="form-control" id="voucher-price" min="1" value="0">
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label for="voucher-description" class="form-label">Description</label>
+                    <textarea class="form-control" id="voucher-description" rows="2"></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check mt-4">
+                      <input class="form-check-input" type="checkbox" id="voucher-apply-all">
+                      <label class="form-check-label" for="voucher-apply-all">Apply to All Portals</label>
+                    </div>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-success">Create Voucher Group</button>
+              </form>
+              <div id="voucher-create-results" class="mt-3"></div>
             </div>
           </div>
         </div>

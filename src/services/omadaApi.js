@@ -319,6 +319,24 @@ class OmadaApiClient {
     return this.get(`/sites/${siteId}/clients/${mac}`);
   }
 
+  // ==================== Hotspot Voucher Groups ====================
+
+  /**
+   * GET /openapi/v1/{omadac_id}/sites/{siteId}/hotspot/voucher-groups
+   * Get Voucher Group List
+   */
+  async getVoucherGroups(siteId, params = {}) {
+    return this.get(`/sites/${siteId}/hotspot/voucher-groups`, params);
+  }
+
+  /**
+   * POST /openapi/v1/{omadac_id}/sites/{siteId}/hotspot/voucher-groups
+   * Create a new Voucher Group
+   */
+  async createVoucherGroup(siteId, data) {
+    return this.post(`/sites/${siteId}/hotspot/voucher-groups`, data);
+  }
+
   // ==================== State Management ====================
 
   setCredentials(credentials) {
